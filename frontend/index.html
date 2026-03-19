@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super AIOS - Cyber OS</title>
+    <link rel="stylesheet" href="css/cyber.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.4/socket.io.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="cyber-container">
+        <!-- Header -->
+        <header class="cyber-header">
+            <div class="header-left">
+                <div class="logo-pulse"></div>
+                <h1>SUPER <span class="accent">AIOS</span></h1>
+                <span class="version">v0.1.0</span>
+            </div>
+            <div class="header-center">
+                <span class="agent-badge" id="agent-status">
+                    <span class="status-dot"></span>
+                    SILVIA <span class="status-text">INITIALIZING</span>
+                </span>
+            </div>
+            <div class="header-right">
+                <span class="platform" id="platform-info">--</span>
+                <span class="uptime" id="uptime-info">--</span>
+            </div>
+        </header>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- CPU Panel -->
+            <div class="panel" id="cpu-panel">
+                <div class="panel-header">
+                    <span class="panel-icon">&#9881;</span>
+                    <span class="panel-title">CPU</span>
+                    <span class="panel-value" id="cpu-percent">--%</span>
+                </div>
+                <div class="panel-body">
+                    <div class="gauge-container">
+                        <svg class="gauge" viewBox="0 0 120 120">
+                            <circle class="gauge-bg" cx="60" cy="60" r="52" />
+                            <circle class="gauge-fill" id="cpu-gauge" cx="60" cy="60" r="52" />
+                            <text class="gauge-text" x="60" y="60" id="cpu-gauge-text">0%</text>
+                            <text class="gauge-label" x="60" y="78">CPU</text>
+                        </svg>
+                    </div>
+                    <div class="cpu-cores" id="cpu-cores"></div>
+                </div>
+            </div>
+
+            <!-- Memory Panel -->
+            <div class="panel" id="memory-panel">
+                <div class="panel-header">
+                    <span class="panel-icon">&#9619;</span>
+                    <span class="panel-title">MEMORY</span>
+                    <span class="panel-value" id="mem-percent">--%</span>
+                </div>
+                <div class="panel-body">
+                    <div class="gauge-container">
+                        <svg class="gauge" viewBox="0 0 120 120">
+                            <circle class="gauge-bg" cx="60" cy="60" r="52" />
+                            <circle class="gauge-fill gauge-mem" id="mem-gauge" cx="60" cy="60" r="52" />
+                            <text class="gauge-text" x="60" y="60" id="mem-gauge-text">0%</text>
+                            <text class="gauge-label" x="60" y="78">RAM</text>
+                        </svg>
+                    </div>
+                    <div class="mem-details" id="mem-details"></div>
+                </div>
+            </div>
+
+            <!-- Disk Panel -->
+            <div class="panel" id="disk-panel">
+                <div class="panel-header">
+                    <span class="panel-icon">&#128190;</span>
+                    <span class="panel-title">DISK</span>
+                </div>
+                <div class="panel-body">
+                    <div class="disk-list" id="disk-list"></div>
+                </div>
+            </div>
+
+            <!-- Network Panel -->
+            <div class="panel" id="network-panel">
+                <div class="panel-header">
+                    <span class="panel-icon">&#127760;</span>
+                    <span class="panel-title">NETWORK</span>
+                </div>
+                <div class="panel-body">
+                    <div class="net-stats" id="net-stats"></div>
+                </div>
+            </div>
+
+            <!-- Processes Panel -->
+            <div class="panel panel-wide" id="process-panel">
+                <div class="panel-header">
+                    <span class="panel-icon">&#9776;</span>
+                    <span class="panel-title">PROCESSES</span>
+                    <button class="cyber-btn" id="refresh-procs">REFRESH</button>
+                </div>
+                <div class="panel-body">
+                    <div class="process-table-wrap">
+                        <table class="process-table">
+                            <thead>
+                                <tr>
+                                    <th>PID</th>
+                                    <th>NAME</th>
+                                    <th>CPU%</th>
+                                    <th>MEM%</th>
+                                    <th>STATUS</th>
+                                    <th>ACTION</th>
+                                </tr>
+                            </thead>
+                            <tbody id="process-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Semantic Memory Panel -->
+            <div class="panel" id="memory-ai-panel">
+                <div class="panel-header">
+                    <span class="panel-icon">&#129504;</span>
+                    <span class="panel-title">SEMANTIC MEMORY</span>
+                    <span class="panel-value" id="mem-count">0</span>
+                </div>
+                <div class="panel-body">
+                    <div class="memory-input-group">
+                        <input type="text" id="mem-store-input" placeholder="Store knowledge..." class="cyber-input" />
+                        <button class="cyber-btn" id="mem-store-btn">STORE</button>
+                    </div>
+                    <div class="memory-input-group">
+                        <input type="text" id="mem-query-input" placeholder="Search memory..." class="cyber-input" />
+                        <button class="cyber-btn" id="mem-query-btn">SEARCH</button>
+                    </div>
+                    <div class="memory-results" id="mem-results"></div>
+                </div>
+            </div>
+
+            <!-- Chat Panel (Silvia / LLM) -->
+            <div class="panel panel-wide" id="chat-panel">
+                <div class="panel-header">
+                    <span class="panel-icon">&#128172;</span>
+                    <span class="panel-title">SILVIA CHAT</span>
+                    <span class="llm-badge">LLAMA-3</span>
+                </div>
+                <div class="panel-body">
+                    <div class="chat-messages" id="chat-messages"></div>
+                    <div class="chat-input-group">
+                        <input type="text" id="chat-input" placeholder="Talk to Silvia..." class="cyber-input chat-input-field" />
+                        <button class="cyber-btn" id="chat-send">SEND</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts Panel -->
+            <div class="panel" id="alerts-panel">
+                <div class="panel-header">
+                    <span class="panel-icon">&#9888;</span>
+                    <span class="panel-title">ALERTS</span>
+                    <span class="alert-count" id="alert-count">0</span>
+                </div>
+                <div class="panel-body">
+                    <div class="alerts-list" id="alerts-list">
+                        <div class="no-alerts">All systems nominal</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/three-bg.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
